@@ -1,8 +1,9 @@
 """Read ticket stock from TME's public product page and save it to count.json.
 
-Each ticket type (virtual, GA, VIP) started with its own stock of 8, so tickets
-sold = 24 minus what is left across all three. On any problem the last good
-count is kept.
+The goal is 8 tickets in total, of any type. TME lists a stock of 8 on each type
+(virtual, GA, VIP). If all three numbers match, they are treated as one shared
+pool of 8; if they differ, each type is selling separately and sales are added
+up. On any problem the last good count is kept.
 """
 import datetime, json, re, sys, urllib.request
 
@@ -23,7 +24,12 @@ def parse(html):
 
 
 def count(stock):
-    sold = max(0, sum(START - n for n in stock.values()))
+    left = list(stock.values())
+    if len(set(left)) == 1:
+        sold = START - left[0]
+    else:
+        sold = sum(START - n for n in left)
+    sold = max(0, sold)
     return {"sold": sold, "left": max(0, GOAL - sold), "stock": stock}
 
 
